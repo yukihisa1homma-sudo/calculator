@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>シンプル電卓</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .calc-wrap {
+      max-width: 320px;
+      width: 100%;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 16px;
+      padding: 1.25rem;
+    }
+    #sub-display {
+      text-align: right;
+      font-size: 13px;
+      color: #888;
+      min-height: 18px;
+      margin-bottom: 6px;
+      font-family: monospace;
+      padding: 0 4px;
+    }
+    #display {
+      width: 100%;
+      text-align: right;
+      font-size: 28px;
+      font-weight: 500;
+      color: #111;
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-family: monospace;
+      min-height: 56px;
+      word-break: break-all;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    button {
+      height: 56px;
+      font-size: 18px;
+      font-weight: 500;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    button:hover { background: #f0f0f0; }
+    button:active { transform: scale(0.96); }
+    button.op { color: #185FA5; }
+    button.fn { color: #666; font-size: 15px; }
+    button.clr { color: #A32D2D; }
+    button.eq { background: #185FA5; color: #fff; border-color: #185FA5; }
+    button.eq:hover { background: #0C447C; }
+    button.zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="calc-wrap">
+    <div id="sub-display"></div>
+    <div id="display">0</div>
+    <div class="btn-grid">
+      <button class="fn clr" onclick="ca()">AC</button>
+      <button class="fn" onclick="sign()">+/−</button>
+      <button class="fn" onclick="percent()">%</button>
+      <button class="op" onclick="op('÷')">÷</button>
+
+      <button onclick="num('7')">7</button>
+      <button onclick="num('8')">8</button>
+      <button onclick="num('9')">9</button>
+      <button class="op" onclick="op('×')">×</button>
+
+      <button onclick="num('4')">4</button>
+      <button onclick="num('5')">5</button>
+      <button onclick="num('6')">6</button>
+      <button class="op" onclick="op('−')">−</button>
+
+      <button onclick="num('1')">1</button>
+      <button onclick="num('2')">2</button>
+      <button onclick="num('3')">3</button>
+      <button class="op" onclick="op('+')">+</button>
+
+      <button class="zero" onclick="num('0')">0</button>
+      <button onclick="dot()">.</button>
+      <button class="eq" onclick="eq()">=</button>
+    </div>
+  </div>
+  <script>
+    let cur='0', prev='', oper=null, fresh=false;
+    const d = () => document.getElementById('display');
+    const s = () => document.getElementById('sub-display');
+    function show() { d().textContent = cur.length > 12 ? parseFloat(cur).toExponential(6) : cur; }
+    function num(v) { if (fresh) { cur=v; fresh=false; } else { cur = cur==='0' ? v : cur+v; } show(); }
+    function dot() { if (fresh) { cur='0.'; fresh=false; } else if (!cur.includes('.')) { cur+='.'; } show(); }
+    function op(o) { if (oper && !fresh) { eq(); } prev=cur; oper=o; fresh=true; s().textContent=cur+' '+o; }
+    function eq() {
+      if (!oper || !prev) return;
+      let a=parseFloat(prev), b=parseFloat(cur), r;
+      if (oper==='+') r=a+b;
+      else if (oper==='−') r=a-b;
+      else if (oper==='×') r=a*b;
+      else if (oper==='÷') r=b===0?'エラー':a/b;
+      s().textContent = prev+' '+oper+' '+cur+' =';
+      cur = r==='エラー' ? r : String(parseFloat(r.toFixed(10)));
+      oper=null; fresh=true; show();
+    }
+    function ca() { cur='0'; prev=''; oper=null; fresh=false; s().textContent=''; show(); }
+    function sign() { cur = String(parseFloat(cur)*-1); show(); }
+    function percent() { cur = String(parseFloat(cur)/100); show(); }
+  </script>
+</body>
+</html>
